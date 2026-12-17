@@ -21,6 +21,7 @@ using timestamps,
 */
 
 // here we only define the rules, constraints and types
+
 const userSchema = new mongoose.Schema(
     {
         role: {

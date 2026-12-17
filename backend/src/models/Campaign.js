@@ -3,10 +3,26 @@ const mong=require("mongoose")
 const createCampaign= new mong.Schema({
 
         title:String,
+
         description:String,
+
         category:String,
+
         active:Boolean,
+
         location:String,
+
+        banner:String,
+
+        startDate:String,
+        endDate:String,
+        city:String,
+
+        status: {
+            type: String,
+            enum: ["upcoming", "active", "completed"],
+            default: "upcoming"
+        },
 
         ngo:{
             type: mong.Schema.Types.ObjectId,
@@ -14,6 +30,24 @@ const createCampaign= new mong.Schema({
             required: true, 
         }
 
+})
+
+const campaignForm=new mong.Schema({
+
+    campaign:{
+        type:mong.Schema.Types.ObjectId,
+        ref:"Campaign"
+    },
+
+    questions:[
+        {
+            questions:{
+                type:String
+            }
+        }
+    ],
+
+    title:String,
 })
 
 const joinRequest=new mong.Schema({

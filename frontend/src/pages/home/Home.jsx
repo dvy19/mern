@@ -10,14 +10,14 @@ const Home = () => {
 
   const [ngo, setNgo] = useState([]);
   const [ngoLoading, setNgoLoading] = useState(false);
-const [campLoading, setCampLoading] = useState(false);
+  const [campLoading, setCampLoading] = useState(false);
 
-const [ngoError, setNgoError] = useState(false);
-const [campError, setCampError] = useState(false);
+  const [ngoError, setNgoError] = useState(false);
+  const [campError, setCampError] = useState(false);
 
   const [active, setActive] = useState(undefined);
-const [page, setPage] = useState(1);
-const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
 
   const navigate=useNavigate()
@@ -73,10 +73,10 @@ const [totalPages, setTotalPages] = useState(1);
     } finally {
         setCampLoading(false);
     }
-};
+  };
   useEffect(() => {
     getCamp();
-}, [active, page]);
+  }, [active, page]);
   
 
   return (
@@ -94,9 +94,11 @@ const [totalPages, setTotalPages] = useState(1);
           {ngo.map((item) => (
             <NgoCard 
               key={item._id || item.id} 
-              name={item.name} 
+              name={item.ngoName}
+              ownerName={item.ownerName}
               logo={item.logo}
-              id={item._id || item.id}
+              established={item.established}
+              
             />
           ))}
         </div>

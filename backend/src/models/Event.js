@@ -43,7 +43,7 @@ const event=new mong.Schema({
 })
 
 
-const activity=new mongSchema(
+const activity=new mong.Schema(
     {
 
         title:{
@@ -55,7 +55,7 @@ const activity=new mongSchema(
         },
 
         userId:{
-            type:mongoose.Types.Schema.ObjectId,
+            type:mong.Schema.Types.ObjectId,
             required:true,
             ref:"UserProfile"
         },
@@ -80,10 +80,10 @@ const activity=new mongSchema(
 );
 
 
-const notificationSchema = new mongoose.Schema(
+const notificationSchema = new mong.Schema(
   {
     userId: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: mong.Schema.Types.ObjectId,
       ref: "UserProfile",
       required: true
     },
@@ -108,7 +108,7 @@ const notificationSchema = new mongoose.Schema(
   }
 );
 
-const Notification = mongoose.model(
+const Notification = mong.model(
   "Notification",
   notificationSchema
 );

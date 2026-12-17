@@ -8,56 +8,95 @@ const {getIO }=require("../socket")
 
 const {JoinRequest}=require("../models/Campaign")
 
-const createCampaign=async(req,res)=>{
+const mongoose=require("mongoose")
 
-    try{
+const createCampaign = async (req, res) => {
 
-        const{title, description, location, active, category}=req.body
+    const session = await mongoose.startSession();
 
-        const user=req.user.userId
-        console.log(user)
+    try {
 
-        const ngo=await Ngo.findOne({user})
+        session.startTransaction();
 
-        if (!ngo) {
-
-            return res.status(404).json({
-                message: "NGO profile not found"
-            });
-        }
-
-        const create=await Campaign.create({
+        const {
             title,
             description,
-            ngo:ngo._id,
-            category,
             location,
-            active
-        })
+            active,
+            category,
+            status,
+            city,
+            startDate,
+            endDate
+        } = req.body;
 
-        res.status(201).json(
-           { message:"Campaign created Success",
-            data:{
-                id:create._id,
-                title:create.title,
-                description:create.description
-            }}
-        )
-    }
+        const user = req.user.userId;
 
-    catch(err){
-        console.log(`${err}`)
+        const banner = req.file ? req.file.path : null;
+
+        const ngo = await Ngo.findOne({ user }).session(session);
+
+        if (!ngo) {
+            throw new Error("NGO profile not found");
+        }
+
+        await Ngo.findByIdAndUpdate(
+            ngo._id,
+            {
+                $inc: { campaignCount: 1 }
+            },
+            { session }
+        );
+
+        // Create campaign
+        const [campaign] = await Campaign.create(
+            [{
+                title,
+                description,
+                ngo: ngo._id,
+                category,
+                location,
+                active,
+                banner,
+                status,
+                city,
+                startDate,
+                endDate
+            }],
+            { session }
+        );
+
+        await session.commitTransaction();
+
+        return res.status(201).json({
+            message: "Campaign created successfully",
+            campaign
+        });
+
+    } 
+    catch (err) {
+
+        await session.abortTransaction();
+
+        console.log(err);
+
+        return res.status(500).json({
+            message: err.message || "Campaign creation failed"
+        });
+
+    } 
+    finally {
+
+        await session.endSession();
+
     }
-}
+};
 
 const getAllCampaign=async(req,res)=>{
     
     try{
+        const {active , page = 1, limit = 5 }=req.query;
 
-
-        const {active , ngoId , page = 1, limit = 5 }=req.query;
-
-        console.log(ngoId)
 
         let filter={};
 
@@ -67,9 +106,7 @@ const getAllCampaign=async(req,res)=>{
             filter.active = active === "true";
         }
 
-         if (ngoId !== undefined) {
-            filter.ngo = ngoId;
-        }
+        
 
         //console.log("NGO ID:", ngoId);
         //console.log("Filter:", filter);
@@ -83,10 +120,7 @@ const getAllCampaign=async(req,res)=>{
 
         const totalCampaigns = await Campaign.countDocuments(filter);
 
-
-
-
-         res.status(200).json({
+        res.status(200).json({
             count: campaign.length,
             totalCampaigns,
             currentPage: Number(page),
@@ -94,7 +128,8 @@ const getAllCampaign=async(req,res)=>{
             campaign
         });
     }
-     catch (error) {
+    
+    catch (error) {
         res.status(500).json({
             message: "Failed to fetch Campaigns",
             error: error.message
@@ -106,7 +141,11 @@ const getSingleCampaign=async(req,res)=>{
 
     try{
 
-        const camp=await Campaign.findById(req.params.id).populate("ngo")
+        const campaignId=req.params.id;
+
+        console.log(campaignId)
+
+        const camp=await Campaign.findById(campaignId).populate("ngo")
 
         res.status(201).json({
             camp
@@ -129,6 +168,8 @@ const createJointRequest = async (req, res) => {
         const userProfile = await UserProfile.findOne({
             user: user
         });
+
+        
 
         if (!userProfile) {
             return res.status(404).json({

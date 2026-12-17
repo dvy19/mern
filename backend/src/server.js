@@ -7,6 +7,7 @@ const express = require("express");
 const cors=require("cors")
 
 const http = require("http");
+
 const {
     initializeSocket
 } = require("../src/socket");
@@ -20,6 +21,7 @@ const connectDB = require("./config/db");
 
 // getting auth routes
 const authRoutes = require("./routes/authRoutes");
+
 const cookieParser = require("cookie-parser");
 const ai=require('./routes/aiRoutes')
 

@@ -11,34 +11,26 @@ const createNgo=async(req,res)=>{
     try{
 
         console.log(req.body)
-        const{name, title, category, bio, established}= req.body
+        const{
+            ngoName, 
+            category, 
+            description,
+            established,
+
+            ownerName,
+            ownerPhone,
+            ownerEmail
+
+        }= req.body
 
         const user=req.user.userId;
+
         console.log(user)
 
-        let logoUrl = null;
+        const logo = req.files?.logo?.[0]?.path || null;
 
-        if (req.file) {
-            const result = await new Promise((resolve, reject) => {
-                const uploadStream = cloudinary.uploader.upload_stream(
-                    {
-                        folder: "ngo_logos"
-                    },
-                    (error, result) => {
-                        if (error) {
-                            reject(error);
-                        } else {
-                            resolve(result);
-                        }
-                    }
-                );
-
-                uploadStream.end(req.file.buffer);
-            });
-
-            logoUrl = result.secure_url;
-        }
-
+        const ownerProfile = req.files?.ownerProfile?.[0]?.path || null;
+        
         const existNgo=await Ngo.findOne({user})
 
 
@@ -52,27 +44,22 @@ const createNgo=async(req,res)=>{
 
 
         const ngo=await Ngo.create({
-            name,
-            title,
+            ngoName,
             established,
             user,
-            bio,
+            description,
             category,
-            logo:logoUrl
+            logo:logo,
+            ownerProfile,
+            ownerName,
+            ownerEmail,
+            ownerPhone
         })
 
 
         res.status(201).json({
             message:"Ngo created successfully",
-            data: {
-                id: ngo._id,
-                name: ngo.name,
-                title: ngo.title,
-                category: ngo.category,
-                user: ngo.user,
-                bio: ngo.bio,
-                established: ngo.established
-            }
+            ngo
     })
     }
     catch(err){
@@ -84,6 +71,7 @@ const createNgo=async(req,res)=>{
 
     }
 }
+
 const createReview = async (req, res) => {
     try {
 
@@ -152,13 +140,15 @@ const getReviews=async(req,res)=>{
 
 
 }
-// get all NGOs using .find
 
+
+// get all NGOs with filter and name search using .find
 const getAllNgos = async (req, res) => {
     try {
 
         // /api/ngos?name=helping
         // req.query.name = helping
+
         const{name,category}=req.query;
 
         // MongoDB's find() expects a query/filter object.
@@ -203,7 +193,11 @@ const getNgoById = async (req, res) => {
 
         // Ngo.find().populate("user")
         // Ngo.findById(req.params.id).populate("user")
-        const ngo = await Ngo.findById(req.params.id);
+
+        const ngoId=req.params.id
+        console.log(ngoId)
+        
+        const ngo = await Ngo.findById(ngoId);
 
         if (!ngo) {
             return res.status(404).json({
@@ -211,9 +205,13 @@ const getNgoById = async (req, res) => {
             });
         }
 
-        res.status(200).json(ngo);
+        res.status(200).json({
+            message:"NGO rendered",
+            ngo
+        });
 
-    } catch (error) {
+    } 
+    catch (error) {
         res.status(500).json({
             message: "Failed to fetch NGO",
             error: error.message

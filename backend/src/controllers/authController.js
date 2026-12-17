@@ -69,6 +69,7 @@ const register = async (req, res) => {
         console.log(user)
 
         const accessToken = jwt.sign(
+            // user = req.user.userId
             { userId: user._id },
             process.env.JWT_SECRET,
             { expiresIn: "15m" }
@@ -77,8 +78,8 @@ const register = async (req, res) => {
         // Store token in HTTP-only cookie
         res.cookie("accessToken", accessToken, {
             httpOnly: true,
-            secure: false, // true in production with HTTPS
-            sameSite: "lax",
+            secure: true, // true in production with HTTPS
+            sameSite: "none",
             maxAge: 15 * 60 * 1000
         });
 
@@ -92,7 +93,8 @@ const register = async (req, res) => {
             },
         });
 
-    } catch (error) {
+    } 
+    catch (error) {
         console.error(error);
 
         res.status(500).json({
@@ -115,7 +117,7 @@ const login = async (req, res) => {
         // Find user
         const user = await User.findOne({ email });
 
-        console.log("Email received:", email);
+        //console.log("Email received:", email);
         console.log("User found:", !!user);
 
         if (!user) {

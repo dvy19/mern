@@ -17,16 +17,23 @@ const {createCampaign , getAllCampaign , getNgoJoinRequests, getAcceptedJoinRequ
 
 const {createJointRequest}=require("../controllers/campaignController")
 
-const {upload}=require("../middleware/upload")
+const upload=require("../middleware/upload")
 
 const router=express.Router()
 
 
-router.post("/create-ngo",  authMiddleware, createNgo);
-
+router.post(
+    "/create-ngo",
+    upload.fields([
+        { name: "logo", maxCount: 1 },
+        { name: "ownerProfile", maxCount: 1 }
+    ]),
+    authMiddleware,
+    createNgo
+);
 router.get("/getAllNgo",getAllNgos)
 
-router.post("/create-campaign",authMiddleware,createCampaign)
+router.post("/create-campaign",  upload.single("logo"), authMiddleware,createCampaign)
 
 router.get('/getAllCampaigns' ,  getAllCampaign)
 router.get('/getSingleCampaign/:id' , getSingleCampaign)

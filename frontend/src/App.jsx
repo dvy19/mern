@@ -19,6 +19,7 @@ import NgoDashboard from './pages/ngo/ngoDash/NgoDashboard'
 import NgoProfile from './pages/ngo/profile/NgoProfile'
 import NgoDetails from './pages/ngo/details/NgoDetails'
 import CreateCampaign from './pages/ngo/CreateCampaigns'
+import AboutNgoForm from './pages/ngo/details/AboutNgo'
 
 function App() {
   
@@ -31,9 +32,10 @@ function App() {
       <Routes>
 
         <Route path="/register" element={<Register/>}/>
-        <Route path="/login" element={<Login/>}/>
+        <Route path="/" element={<Login/>}/>
 
         <Route path="/home" element={<Home/>}/>
+
 
         <Route path='/NgoDetailsCard/:id' element={<NgoDetailCard></NgoDetailCard>}/>
 

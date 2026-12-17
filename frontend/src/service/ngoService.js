@@ -1,3 +1,4 @@
+import { DatabasePlus } from 'lucide-react'
 import api from '../api/axios'
 import endpoints from '../api/endpoints'
 
@@ -10,12 +11,44 @@ export const ngoService={
         return data.data
     },
 
-    createNgo:async(req,res)=>{
+    createNgo:async(formData)=>{
 
-        const data=await api.post(endpoints.CREATE_NGO,req)
-        return data.data
+        const data=new FormData();
 
+        data.append("ngoName" , formData.ngoName)
+        data.append("description" , formData.description)
+        data.append("established" , formData.established)
+        data.append("category" , formData.category)
+        data.append("city" , formData.city)
+
+        if(formData.logo){
+            data.append("logo" , formData.logo)
+        }
+
+        data.append("ownerName" , formData.ownerName)
+        data.append("ownerEmail" , formData.ownerEmail)
+        data.append("ownerContact" , formData.ownerContact)
+
+        if(formData.ownerProfile){
+            data.append("ownerProfile" , ownerProfile)
+        }
+        
+
+
+
+        const response=await api.post(endpoints.CREATE_NGO,data , {
+
+                headers: {
+                    "Content-Type": "multipart/form-data"
+                }
+            }
+        )
+        
+        return response.data
     },
+
+    
+
 
     createCampaign:async(req,res)=>{
 

@@ -1,12 +1,8 @@
 const mongoose = require("mongoose");
 
 const ngoSchema = new mongoose.Schema({
-    name: {
-        type: String,
-        required: true
-    },
 
-    title: {
+    ngoName: {
         type: String,
         required: true
     },
@@ -16,7 +12,7 @@ const ngoSchema = new mongoose.Schema({
         required: true
     },
 
-    bio: {
+    description: {
         type: String,
         required: true
     },
@@ -27,6 +23,21 @@ const ngoSchema = new mongoose.Schema({
         type: Number,
         required: true
     },
+
+    ownerName:String,
+
+    ownerProfile:String,
+
+    ownerPhone:String,
+    
+    ownerEmail:String,
+
+    campaignCount: {
+        type: Number,
+        default: 0
+    },
+
+
 
     // connects to the registered user
     user: {
@@ -62,6 +73,8 @@ const review=new mongoose.Schema(
     }
 
 );
+
+
 
 const ngoReview=mongoose.model("Review",review)
 

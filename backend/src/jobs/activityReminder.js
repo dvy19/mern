@@ -1,6 +1,6 @@
 const cron = require("node-cron");
 const Activity = require("../models/Event");
-const Notification = require("../models/notification");
+const Notification = require("../models/Event");
 
 const startActivityReminderJob = () => {
 
