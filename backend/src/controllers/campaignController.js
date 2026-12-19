@@ -6,9 +6,11 @@ const {UserProfile}=require('../models/User')
 
 const {getIO }=require("../socket")
 
-const {JoinRequest}=require("../models/Campaign")
+const {JoinRequest , CampaignForm}=require("../models/Campaign")
 
 const mongoose=require("mongoose")
+
+const NGO=require("../models/Ngo")
 
 const createCampaign = async (req, res) => {
 
@@ -89,6 +91,67 @@ const createCampaign = async (req, res) => {
 
         await session.endSession();
 
+    }
+};
+
+const createCampaignForm=async(req,res)=>{
+
+    try{
+
+        const{title , questions, campaignId}=req.body;
+
+        if (!campaignId || !title || !questions || questions.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            });
+        }
+
+        const campaign = await Campaign.findById(campaignId);
+
+        if (!campaign) {
+            return res.status(404).json({
+                success: false,
+                message: "Campaign not found"
+            });
+        }
+
+        // Check whether the logged-in NGO owns this campaign
+        const ngo = await NGO.findOne({ user: req.userId });
+
+        const existingForm = await CampaignForm.findOne({
+            campaign: campaignId
+        });
+
+        if (existingForm) {
+            return res.status(409).json({
+                success: false,
+                message: "Form already exists for this campaign"
+            });
+        }
+
+        // Create campaign form
+        const newForm = await CampaignForm.create({
+            campaign: campaignId,
+            title,
+            questions
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Campaign volunteer form created successfully",
+            form: newForm
+        });
+
+    } 
+    catch (error) {
+
+        console.error("Create Campaign Form Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
     }
 };
 
@@ -371,4 +434,6 @@ const getAcceptedJoinRequests = async (req, res) => {
     }
 };
 
-module.exports={createCampaign , createJointRequest , getAllCampaign , getSingleCampaign , getNgoJoinRequests , acceptJoinRequest , getAcceptedJoinRequests}
+module.exports={createCampaign , 
+    createCampaignForm,
+    createJointRequest , getAllCampaign , getSingleCampaign , getNgoJoinRequests , acceptJoinRequest , getAcceptedJoinRequests}

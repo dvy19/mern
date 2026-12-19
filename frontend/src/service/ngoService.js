@@ -50,12 +50,41 @@ export const ngoService={
     
 
 
-    createCampaign:async(req,res)=>{
+   createCampaign: async (formData) => {
+        const data = new FormData();
 
-        const data=await api.post(endpoints.CREATE_CAMPAIGN,req)
+        data.append("title", formData.title);
+        data.append("description", formData.description);
+        data.append("category", formData.category);
+        data.append("location", formData.location);
+        data.append("city", formData.city);
+        data.append("status", formData.status);
+        data.append("active", String(Boolean(formData.active)));
+        data.append("startData", formData.startData);
+        data.append("endData", formData.endData);
+
+        if (formData.banner) {
+            data.append("banner", formData.banner);
+        }
+
+        const res = await api.post(endpoints.CREATE_CAMPAIGN, data, {
+            headers: {
+            "Content-Type": "multipart/form-data",
+            },
+        });
+
+        return res.data;
+    },
+
+
+    createCampaignForm:async(req)=>{
+
+        const data=await api.post(endpoints.CREATE_CAMPAIGN_FORM , req)
+
         return data.data
 
     },
+    
     getSingleNgo:async(id)=>{
 
         const data=await api.get(`${endpoints.SINGLE_NGO(id)}`)

@@ -13,7 +13,7 @@ const {
 }=require("../controllers/ngoControllers")
 
 const {createCampaign , getAllCampaign , getNgoJoinRequests, getAcceptedJoinRequests,
-    getSingleCampaign , acceptJoinRequest}=require("../controllers/campaignController")
+    getSingleCampaign , acceptJoinRequest , createCampaignForm}=require("../controllers/campaignController")
 
 const {createJointRequest}=require("../controllers/campaignController")
 
@@ -33,7 +33,7 @@ router.post(
 );
 router.get("/getAllNgo",getAllNgos)
 
-router.post("/create-campaign",  upload.single("logo"), authMiddleware,createCampaign)
+router.post("/create-campaign",  upload.single("banner"), authMiddleware,createCampaign)
 
 router.get('/getAllCampaigns' ,  getAllCampaign)
 router.get('/getSingleCampaign/:id' , getSingleCampaign)
@@ -42,6 +42,8 @@ router.post(
     "/accept-join/:requestId",
     acceptJoinRequest
 );
+
+router.post("/create-campaign-form" , authMiddleware , createCampaignForm)
 
 router.post("/accepted-req/:ngoId" ,getAcceptedJoinRequests)
 

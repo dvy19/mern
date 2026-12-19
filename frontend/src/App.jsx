@@ -20,6 +20,7 @@ import NgoProfile from './pages/ngo/profile/NgoProfile'
 import NgoDetails from './pages/ngo/details/NgoDetails'
 import CreateCampaign from './pages/ngo/CreateCampaigns'
 import AboutNgoForm from './pages/ngo/details/AboutNgo'
+import CampaignForm from './pages/ngo/CampaignForm'
 
 function App() {
   
@@ -55,6 +56,9 @@ function App() {
         <Route path='/ngo-details' element={<NgoDetails/>}/>
 
         <Route path='/create-camp' element={<CreateCampaign/>}/>
+
+        <Route path='/campaign-form/:campaignId' element={<CampaignForm/>}/>
+
 
         <Route path='/join-details/:userId/:campaignId/:requestId' element={<JoinDetails></JoinDetails>}></Route>
 

@@ -11,6 +11,8 @@ const endpoints={
     SINGLE_NGO :(id)=>`ngo/${id}`,
     CREATE_CAMPAIGN:'ngo/create-campaign',
 
+    CREATE_CAMPAIGN_FORM:"ngo/create-campaign-form",
+
     GET_ALL_CAMPAIGNS:"ngo/getAllCampaigns",
     
     GET_SINGLE_CAMP:(id)=>`ngo/getSingleCampaign/${id}`,

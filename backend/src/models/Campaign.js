@@ -31,24 +31,31 @@ const createCampaign= new mong.Schema({
         }
 
 })
+const campaignFormSchema = new mong.Schema({
 
-const campaignForm=new mong.Schema({
-
-    campaign:{
-        type:mong.Schema.Types.ObjectId,
-        ref:"Campaign"
+    campaign: {
+        type: mong.Schema.Types.ObjectId,
+        ref: "Campaign",
+        required: true
     },
 
-    questions:[
+    title: {
+        type: String,
+        required: true
+    },
+
+    questions: [
         {
-            questions:{
-                type:String
+            question: {
+                type: String,
+                required: true
             }
         }
-    ],
+    ]
 
-    title:String,
-})
+}, 
+{ timestamps: true });
+
 
 const joinRequest=new mong.Schema({
     user: {
@@ -84,11 +91,14 @@ const joinRequest=new mong.Schema({
 
 
 
+const CampaignForm=mong.model("CampaignForm" , campaignFormSchema)
+
 const Campaign=mong.model("campaigns" , createCampaign)
 
 const JoinRequest = mong.model("JoinRequest", joinRequest);
 
 module.exports = {
     Campaign,
-    JoinRequest
+    JoinRequest,
+    CampaignForm
 };
